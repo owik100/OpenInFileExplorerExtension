@@ -6,6 +6,7 @@ Right-click anywhere in an open file and Windows File Explorer opens the file's 
 ## Features
 
 - **Open in File Explorer** in the code editor's right-click menu.
+- **Open in File Explorer** in Solution Explorer's right-click menu for files, right below **Copy Full Path**.
 - Opens the containing folder with the current file already selected.
 - Hidden for documents without a file path, such as a new, unsaved file.
 - Shows a message if the file was deleted or moved since it was opened.

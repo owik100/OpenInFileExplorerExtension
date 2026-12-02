@@ -10,5 +10,6 @@ namespace OpenInFileExplorer
         public static readonly Guid CommandSet = new Guid(CommandSetGuidString);
 
         public const int OpenInFileExplorerCommandId = 0x0100;
+        public const int OpenInFileExplorerSolutionExplorerCommandId = 0x0101;
     }
 }

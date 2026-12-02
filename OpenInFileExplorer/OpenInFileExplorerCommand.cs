@@ -2,10 +2,11 @@ using System;
 using System.ComponentModel.Design;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
+using Microsoft;
 using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
-using Microsoft;
 using Task = System.Threading.Tasks.Task;
 
 namespace OpenInFileExplorer
@@ -17,12 +18,13 @@ namespace OpenInFileExplorer
 
         private OpenInFileExplorerCommand(AsyncPackage package, OleMenuCommandService commandService, IVsMonitorSelection monitorSelection)
         {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
             _package = package;
             _monitorSelection = monitorSelection;
 
-            var command = new OleMenuCommand(Execute, new CommandID(PackageIds.CommandSet, PackageIds.OpenInFileExplorerCommandId));
-            command.BeforeQueryStatus += OnBeforeQueryStatus;
-            commandService.AddCommand(command);
+            AddCommand(commandService, PackageIds.OpenInFileExplorerCommandId, GetActiveDocumentPath);
+            AddCommand(commandService, PackageIds.OpenInFileExplorerSolutionExplorerCommandId, GetSelectedItemPath);
         }
 
         public static async Task InitializeAsync(AsyncPackage package)
@@ -37,23 +39,31 @@ namespace OpenInFileExplorer
             _ = new OpenInFileExplorerCommand(package, commandService, monitorSelection);
         }
 
-        private void OnBeforeQueryStatus(object sender, EventArgs e)
+        private void AddCommand(OleMenuCommandService commandService, int commandId, Func<string> getPath)
         {
-            ThreadHelper.ThrowIfNotOnUIThread();
+            var command = new OleMenuCommand(
+                (sender, e) =>
+                {
+                    ThreadHelper.ThrowIfNotOnUIThread();
+                    OpenInExplorer(getPath());
+                },
+                new CommandID(PackageIds.CommandSet, commandId));
 
-            if (sender is OleMenuCommand command)
+            command.BeforeQueryStatus += (sender, e) =>
             {
-                bool available = GetActiveDocumentPath() != null;
+                ThreadHelper.ThrowIfNotOnUIThread();
+                bool available = getPath() != null;
                 command.Visible = available;
                 command.Enabled = available;
-            }
+            };
+
+            commandService.AddCommand(command);
         }
 
-        private void Execute(object sender, EventArgs e)
+        private void OpenInExplorer(string path)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
 
-            string path = GetActiveDocumentPath();
             if (path == null)
             {
                 return;
@@ -105,9 +115,60 @@ namespace OpenInFileExplorer
                 return null;
             }
 
-            if (ErrorHandler.Failed(frame.GetProperty((int)__VSFPROPID.VSFPROPID_pszMkDocument, out object mkDocument))
-                || !(mkDocument is string path)
-                || string.IsNullOrWhiteSpace(path))
+            if (ErrorHandler.Failed(frame.GetProperty((int)__VSFPROPID.VSFPROPID_pszMkDocument, out object mkDocument)))
+            {
+                return null;
+            }
+
+            return ToAbsolutePath(mkDocument as string);
+        }
+
+        /// <summary>
+        /// Path of the single item selected in Solution Explorer, or null.
+        /// Multiple selected items are not supported.
+        /// </summary>
+        private string GetSelectedItemPath()
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            IntPtr hierarchyPtr = IntPtr.Zero;
+            IntPtr selectionContainerPtr = IntPtr.Zero;
+            try
+            {
+                if (ErrorHandler.Failed(_monitorSelection.GetCurrentSelection(out hierarchyPtr, out uint itemId, out IVsMultiItemSelect multiSelect, out selectionContainerPtr))
+                    || multiSelect != null
+                    || hierarchyPtr == IntPtr.Zero
+                    || itemId == (uint)VSConstants.VSITEMID.Nil
+                    || itemId == (uint)VSConstants.VSITEMID.Selection)
+                {
+                    return null;
+                }
+
+                if (!(Marshal.GetObjectForIUnknown(hierarchyPtr) is IVsProject project)
+                    || ErrorHandler.Failed(project.GetMkDocument(itemId, out string path)))
+                {
+                    return null;
+                }
+
+                return ToAbsolutePath(path);
+            }
+            finally
+            {
+                if (hierarchyPtr != IntPtr.Zero)
+                {
+                    Marshal.Release(hierarchyPtr);
+                }
+
+                if (selectionContainerPtr != IntPtr.Zero)
+                {
+                    Marshal.Release(selectionContainerPtr);
+                }
+            }
+        }
+
+        private static string ToAbsolutePath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
             {
                 return null;
             }

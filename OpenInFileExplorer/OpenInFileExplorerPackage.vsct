@@ -24,15 +24,36 @@
           <LocCanonicalName>.Edit.OpenInFileExplorer</LocCanonicalName>
         </Strings>
       </Button>
+
+      <!--
+        Solution Explorer, file context menu. IDG_VS_CTXT_ITEM_EXPLORE is the group that holds
+        "Copy Full Path" (priority 0x0080). Priority 0x0090 puts our command right below it.
+      -->
+      <Button guid="guidOpenInFileExplorerCmdSet" id="cmdidOpenInFileExplorerSolutionExplorer" priority="0x0090" type="Button">
+        <Parent guid="guidVsShellMenus" id="IDG_VS_CTXT_ITEM_EXPLORE" />
+        <Icon guid="ImageCatalogGuid" id="OpenFolder" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings>
+          <ButtonText>Open in File Explorer</ButtonText>
+          <CanonicalName>.SolutionExplorer.OpenInFileExplorer</CanonicalName>
+          <LocCanonicalName>.SolutionExplorer.OpenInFileExplorer</LocCanonicalName>
+        </Strings>
+      </Button>
     </Buttons>
   </Commands>
 
   <Symbols>
+    <GuidSymbol name="guidVsShellMenus" value="{d309f791-903f-11d0-9efc-00a0c911004f}">
+      <IDSymbol name="IDG_VS_CTXT_ITEM_EXPLORE" value="0x02E6" />
+    </GuidSymbol>
+
     <GuidSymbol name="guidOpenInFileExplorerPackage" value="{58959610-67b2-440b-a9d4-db1c7c2c218d}" />
 
     <GuidSymbol name="guidOpenInFileExplorerCmdSet" value="{4727439b-36b1-426a-b165-ecd26fbd8be5}">
       <IDSymbol name="CodeWindowContextGroup" value="0x1020" />
       <IDSymbol name="cmdidOpenInFileExplorer" value="0x0100" />
+      <IDSymbol name="cmdidOpenInFileExplorerSolutionExplorer" value="0x0101" />
     </GuidSymbol>
   </Symbols>
 </CommandTable>
