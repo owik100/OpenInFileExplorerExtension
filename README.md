@@ -1,0 +1,24 @@
+# Open in File Explorer
+
+A small Visual Studio extension that adds an **Open in File Explorer** command to the code editor context menu.
+Right-click anywhere in an open file and Windows File Explorer opens the file's folder with the file selected.
+
+## Features
+
+- **Open in File Explorer** in the code editor's right-click menu.
+- Opens the containing folder with the current file already selected.
+- Hidden for documents that are not saved to disk, such as a new, unsaved file.
+
+## Requirements
+
+- Visual Studio 2026, or Visual Studio 2022 version 17.14 or later
+
+## Usage
+
+1. Open any file in the code editor.
+2. Right-click inside the editor.
+3. Choose **Open in File Explorer**.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
