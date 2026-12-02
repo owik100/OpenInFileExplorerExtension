@@ -25,6 +25,7 @@ namespace OpenInFileExplorer
 
             AddCommand(commandService, PackageIds.OpenInFileExplorerCommandId, GetActiveDocumentPath);
             AddCommand(commandService, PackageIds.OpenInFileExplorerSolutionExplorerCommandId, GetSelectedItemPath);
+            AddCommand(commandService, PackageIds.OpenInFileExplorerGitChangesCommandId, GetGitChangesItemPath);
         }
 
         public static async Task InitializeAsync(AsyncPackage package)
@@ -60,7 +61,7 @@ namespace OpenInFileExplorer
             commandService.AddCommand(command);
         }
 
-        private void OpenInExplorer(string path)
+        private void OpenInExplorer(string path) 
         {
             ThreadHelper.ThrowIfNotOnUIThread();
 
@@ -69,9 +70,18 @@ namespace OpenInFileExplorer
                 return;
             }
 
-            if (!File.Exists(path))
+            string arguments;
+            if (File.Exists(path))
             {
-                ShowWarning("The file does not exist on disk:\n" + path);
+                arguments = "/select,\"" + path + "\"";
+            }
+            else if (Directory.Exists(path))
+            {
+                arguments = "\"" + path + "\"";
+            }
+            else
+            {
+                ShowWarning("The file or folder does not exist on disk:\n" + path);
                 return;
             }
 
@@ -80,7 +90,7 @@ namespace OpenInFileExplorer
                 using (Process.Start(new ProcessStartInfo
                 {
                     FileName = "explorer.exe",
-                    Arguments = "/select,\"" + path + "\"",
+                    Arguments = arguments,
                     UseShellExecute = true,
                 }))
                 {
@@ -164,6 +174,13 @@ namespace OpenInFileExplorer
                     Marshal.Release(selectionContainerPtr);
                 }
             }
+        }
+
+        private string GetGitChangesItemPath()
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            return ToAbsolutePath(GitChangesSelection.GetSelectedPath(_monitorSelection));
         }
 
         private static string ToAbsolutePath(string path)

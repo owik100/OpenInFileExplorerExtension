@@ -1,12 +1,13 @@
 # Open in File Explorer
 
-A small Visual Studio extension that adds an **Open in File Explorer** command to the code editor and Solution Explorer context menus.
-Right-click an open file or a file in Solution Explorer and Windows File Explorer opens the file's folder with the file selected.
+A small Visual Studio extension that adds an **Open in File Explorer** command to the code editor, Solution Explorer and Git Changes context menus.
+Right-click a file and Windows File Explorer opens the file's folder with the file selected.
 
 ## Features
 
 - **Open in File Explorer** in the code editor's right-click menu.
 - **Open in File Explorer** in Solution Explorer's right-click menu for files, right below **Copy Full Path**.
+- **Open in File Explorer** in the Git Changes window's right-click menu for changed files and folders, right below **Open**.
 - Opens the containing folder with the current file already selected.
 - Hidden for documents without a file path, such as a new, unsaved file.
 - Shows a message if the file was deleted or moved since it was opened.
@@ -27,6 +28,11 @@ Right-click an open file or a file in Solution Explorer and Windows File Explore
 
 1. Right-click a file in Solution Explorer.
 2. Choose **Open in File Explorer**, right below **Copy Full Path**.
+
+**From the Git Changes window**
+
+1. Right-click a changed file, or a folder in tree view, in the Git Changes window.
+2. Choose **Open in File Explorer**, right below **Open**.
 
 The command is not shown when more than one item is selected.
 

@@ -40,6 +40,22 @@
           <LocCanonicalName>.SolutionExplorer.OpenInFileExplorer</LocCanonicalName>
         </Strings>
       </Button>
+
+      <!--
+        Git Changes window, file context menu. GitChangesContextFirstGroup is the group that holds
+        "Open" (priority 0x0100) and "Remove" (0x0200). Priority 0x0150 puts our command right below "Open".
+      -->
+      <Button guid="guidOpenInFileExplorerCmdSet" id="cmdidOpenInFileExplorerGitChanges" priority="0x0150" type="Button">
+        <Parent guid="guidGitPackageCmdSet" id="GitChangesContextFirstGroup" />
+        <Icon guid="ImageCatalogGuid" id="OpenFolder" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings>
+          <ButtonText>Open in File Explorer</ButtonText>
+          <CanonicalName>.GitChanges.OpenInFileExplorer</CanonicalName>
+          <LocCanonicalName>.GitChanges.OpenInFileExplorer</LocCanonicalName>
+        </Strings>
+      </Button>
     </Buttons>
   </Commands>
 
@@ -48,12 +64,17 @@
       <IDSymbol name="IDG_VS_CTXT_ITEM_EXPLORE" value="0x02E6" />
     </GuidSymbol>
 
+	  <GuidSymbol name="guidGitPackageCmdSet" value="{57735d06-c920-4415-a2e0-7d6e6fbdfa99}">
+      <IDSymbol name="GitChangesContextFirstGroup" value="0xE011" />
+    </GuidSymbol>
+
     <GuidSymbol name="guidOpenInFileExplorerPackage" value="{58959610-67b2-440b-a9d4-db1c7c2c218d}" />
 
     <GuidSymbol name="guidOpenInFileExplorerCmdSet" value="{4727439b-36b1-426a-b165-ecd26fbd8be5}">
       <IDSymbol name="CodeWindowContextGroup" value="0x1020" />
       <IDSymbol name="cmdidOpenInFileExplorer" value="0x0100" />
       <IDSymbol name="cmdidOpenInFileExplorerSolutionExplorer" value="0x0101" />
+      <IDSymbol name="cmdidOpenInFileExplorerGitChanges" value="0x0102" />
     </GuidSymbol>
   </Symbols>
 </CommandTable>

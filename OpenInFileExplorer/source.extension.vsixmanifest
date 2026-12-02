@@ -3,7 +3,7 @@
   <Metadata>
     <Identity Id="OpenInFileExplorer.b460b370-be25-4b10-a74a-5ff6c45e7c19" Version="1.1.0" Language="en-US" Publisher="Marcin Owczarz" />
     <DisplayName>Open in File Explorer</DisplayName>
-    <Description xml:space="preserve">Adds an "Open in File Explorer" command to the code editor and Solution Explorer context menus. It opens Windows File Explorer with the file selected.</Description>
+    <Description xml:space="preserve">Adds an "Open in File Explorer" command to the code editor, Solution Explorer and Git Changes context menus. It opens Windows File Explorer with the file selected.</Description>
     <Icon>Resources\Icon.png</Icon>
     <Tags>explorer; file explorer; open folder; context menu</Tags>
   </Metadata>

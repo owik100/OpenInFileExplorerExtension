@@ -11,5 +11,6 @@ namespace OpenInFileExplorer
 
         public const int OpenInFileExplorerCommandId = 0x0100;
         public const int OpenInFileExplorerSolutionExplorerCommandId = 0x0101;
+        public const int OpenInFileExplorerGitChangesCommandId = 0x0102;
     }
 }
