@@ -57,6 +57,12 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Resources\Icon.png">
+      <IncludeInVSIX>true</IncludeInVSIX>
+    </Content>
+    <None Include="Resources\Icon.svg" />
+  </ItemGroup>
+  <ItemGroup>
     <VSCTCompile Include="OpenInFileExplorerPackage.vsct">
       <ResourceName>Menus.ctmenu</ResourceName>
     </VSCTCompile>
