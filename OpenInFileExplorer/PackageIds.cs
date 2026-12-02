@@ -12,5 +12,10 @@ namespace OpenInFileExplorer
         public const int OpenInFileExplorerCommandId = 0x0100;
         public const int OpenInFileExplorerSolutionExplorerCommandId = 0x0101;
         public const int OpenInFileExplorerGitChangesCommandId = 0x0102;
+
+        /// <summary>
+        /// Visual Studio's own "Open in File Explorer" for files (cmdidBrowseToFileInExplorer in the VSStd2K command set).
+        /// </summary>
+        public const uint BuiltInBrowseToFileInExplorerCommandId = 0x066A;
     }
 }

@@ -7,6 +7,9 @@ using Microsoft;
 using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
+using IOleCommandTarget = Microsoft.VisualStudio.OLE.Interop.IOleCommandTarget;
+using OLECMD = Microsoft.VisualStudio.OLE.Interop.OLECMD;
+using OLECMDF = Microsoft.VisualStudio.OLE.Interop.OLECMDF;
 using Task = System.Threading.Tasks.Task;
 
 namespace OpenInFileExplorer
@@ -15,16 +18,18 @@ namespace OpenInFileExplorer
     {
         private readonly AsyncPackage _package;
         private readonly IVsMonitorSelection _monitorSelection;
+        private readonly IOleCommandTarget _commandDispatcher;
 
-        private OpenInFileExplorerCommand(AsyncPackage package, OleMenuCommandService commandService, IVsMonitorSelection monitorSelection)
+        private OpenInFileExplorerCommand(AsyncPackage package, OleMenuCommandService commandService, IVsMonitorSelection monitorSelection, IOleCommandTarget commandDispatcher)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
 
             _package = package;
             _monitorSelection = monitorSelection;
+            _commandDispatcher = commandDispatcher;
 
             AddCommand(commandService, PackageIds.OpenInFileExplorerCommandId, GetActiveDocumentPath);
-            AddCommand(commandService, PackageIds.OpenInFileExplorerSolutionExplorerCommandId, GetSelectedItemPath);
+            AddCommand(commandService, PackageIds.OpenInFileExplorerSolutionExplorerCommandId, GetSelectedItemPath, IsBuiltInBrowseToFileVisible);
             AddCommand(commandService, PackageIds.OpenInFileExplorerGitChangesCommandId, GetGitChangesItemPath);
         }
 
@@ -37,10 +42,16 @@ namespace OpenInFileExplorer
             Assumes.Present(commandService);
             Assumes.Present(monitorSelection);
 
-            _ = new OpenInFileExplorerCommand(package, commandService, monitorSelection);
+            // Optional: only used to avoid a duplicate of Visual Studio's own command. Null is handled.
+            var commandDispatcher = await package.GetServiceAsync(typeof(SUIHostCommandDispatcher)) as IOleCommandTarget;
+
+            _ = new OpenInFileExplorerCommand(package, commandService, monitorSelection, commandDispatcher);
         }
 
-        private void AddCommand(OleMenuCommandService commandService, int commandId, Func<string> getPath)
+        /// <param name="isDuplicate">
+        /// Optional. Returns true when Visual Studio already shows an equivalent command, so ours is hidden.
+        /// </param>
+        private void AddCommand(OleMenuCommandService commandService, int commandId, Func<string> getPath, Func<bool> isDuplicate = null)
         {
             var command = new OleMenuCommand(
                 (sender, e) =>
@@ -53,7 +64,7 @@ namespace OpenInFileExplorer
             command.BeforeQueryStatus += (sender, e) =>
             {
                 ThreadHelper.ThrowIfNotOnUIThread();
-                bool available = getPath() != null;
+                bool available = getPath() != null && !(isDuplicate?.Invoke() ?? false);
                 command.Visible = available;
                 command.Enabled = available;
             };
@@ -181,6 +192,33 @@ namespace OpenInFileExplorer
             ThreadHelper.ThrowIfNotOnUIThread();
 
             return ToAbsolutePath(GitChangesSelection.GetSelectedPath(_monitorSelection));
+        }
+
+        /// <summary>
+        /// True when Visual Studio's own "Open in File Explorer" (cmdidBrowseToFileInExplorer) is shown for the
+        /// current Solution Explorer selection. It sits in the same menu group as ours, and some Visual Studio
+        /// versions and project types show it, so ours is hidden to avoid a duplicate.
+        /// </summary>
+        private bool IsBuiltInBrowseToFileVisible()
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            if (_commandDispatcher == null)
+            {
+                return false;
+            }
+
+            Guid commandGroup = VSConstants.VSStd2K;
+            var commands = new[] { new OLECMD { cmdID = PackageIds.BuiltInBrowseToFileInExplorerCommandId } };
+            if (ErrorHandler.Failed(_commandDispatcher.QueryStatus(ref commandGroup, 1, commands, IntPtr.Zero)))
+            {
+                return false;
+            }
+
+            var flags = (OLECMDF)commands[0].cmdf;
+            return flags.HasFlag(OLECMDF.OLECMDF_SUPPORTED)
+                && flags.HasFlag(OLECMDF.OLECMDF_ENABLED)
+                && !flags.HasFlag(OLECMDF.OLECMDF_INVISIBLE);
         }
 
         private static string ToAbsolutePath(string path)

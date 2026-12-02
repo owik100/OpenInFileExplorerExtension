@@ -10,6 +10,7 @@ Right-click a file and Windows File Explorer opens the file's folder with the fi
 - **Open in File Explorer** in the Git Changes window's right-click menu for changed files and folders, right below **Open**.
 - Opens the containing folder with the current file already selected.
 - Hidden for documents without a file path, such as a new, unsaved file.
+- Hidden in Solution Explorer when Visual Studio already shows its own **Open in File Explorer** for the file.
 - Shows a message if the file was deleted or moved since it was opened.
 
 ## Requirements
