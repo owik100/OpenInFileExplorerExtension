@@ -1,7 +1,7 @@
 # Open in File Explorer
 
-A small Visual Studio extension that adds an **Open in File Explorer** command to the code editor context menu.
-Right-click anywhere in an open file and Windows File Explorer opens the file's folder with the file selected.
+A small Visual Studio extension that adds an **Open in File Explorer** command to the code editor and Solution Explorer context menus.
+Right-click an open file or a file in Solution Explorer and Windows File Explorer opens the file's folder with the file selected.
 
 ## Features
 
@@ -17,9 +17,18 @@ Right-click anywhere in an open file and Windows File Explorer opens the file's 
 
 ## Usage
 
+**From the code editor**
+
 1. Open any file in the code editor.
 2. Right-click inside the editor.
 3. Choose **Open in File Explorer**.
+
+**From Solution Explorer**
+
+1. Right-click a file in Solution Explorer.
+2. Choose **Open in File Explorer**, right below **Copy Full Path**.
+
+The command is not shown when more than one item is selected.
 
 ## License
 
