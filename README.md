@@ -7,7 +7,8 @@ Right-click anywhere in an open file and Windows File Explorer opens the file's 
 
 - **Open in File Explorer** in the code editor's right-click menu.
 - Opens the containing folder with the current file already selected.
-- Hidden for documents that are not saved to disk, such as a new, unsaved file.
+- Hidden for documents without a file path, such as a new, unsaved file.
+- Shows a message if the file was deleted or moved since it was opened.
 
 ## Requirements
 
